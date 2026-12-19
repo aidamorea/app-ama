@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mis gastos</title>
 <link rel="icon" type="image/svg+xml" href="icono.svg">
@@ -11,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Pacifico&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff7ee,#1d1530);--card:light-dark(#fff,#2a2042);--ink:light-dark(#2a1840,#fbefff);--mute:light-dark(#7a6a8a,#c8b8d8);--pri:#9c1c6b;--sec:#7b4dff;--acc:#ffc93c}
+:root{color-scheme:light;--bg:light-dark(#fff7ee,#1d1530);--card:light-dark(#fff,#2a2042);--ink:light-dark(#2a1840,#fbefff);--mute:light-dark(#7a6a8a,#c8b8d8);--pri:#9c1c6b;--sec:#7b4dff;--acc:#ffc93c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -283,8 +284,9 @@ function status(){
  aviso();
 }
 const loadJs=u=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=ko;document.head.append(e)});
+function aviseG(){const m='Esta opción todavía no está preparada. De momento, elige «Solo en este móvil»: cuando esté lista podrás pasar tus gastos a Google sin perder nada.';const b=$('bienv');if(!b.hidden){let e=$('gmsg');if(!e){e=document.createElement('p');e.id='gmsg';e.style.cssText='background:#fff3b0;border:2px solid #9c1c6b;border-radius:12px;padding:10px;font-weight:700;margin:0 0 12px';$('optL').before(e)}e.textContent=m}else{$('donde').textContent=m}}
 async function startGoogle(interactive){
- if(!window.FIREBASE_CONFIG){toast('La opción de Google aún no está lista');return false}
+ if(!window.FIREBASE_CONFIG){aviseG();return false}
  try{
   if(!window.firebase){const v='https://www.gstatic.com/firebasejs/10.12.2/';await loadJs(v+'firebase-app-compat.js');await loadJs(v+'firebase-auth-compat.js');await loadJs(v+'firebase-firestore-compat.js')}
   if(!firebase.apps.length){firebase.initializeApp(window.FIREBASE_CONFIG);try{firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}

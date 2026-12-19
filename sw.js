@@ -1,4 +1,4 @@
-const CACHE = 'mis-gastos-v2';
+const CACHE = 'mis-gastos-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'icono.svg', 'icono-192.png', 'icono-512.png', 'firebase-config.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
