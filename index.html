@@ -70,6 +70,14 @@ li:last-child{border:0}
 .opt:first-of-type{border-color:var(--pri);background:#fde4f1}.opt svg{flex:none}.opt b{display:block;font-size:18px}.opt small{display:block;font-weight:500;color:#6a5a7a;font-size:14px;line-height:1.3}
 .peq{font-size:14px;color:#7a6a8a;margin:4px 0 0!important}
 .mc{display:flex;align-items:center;gap:10px;padding:4px 0}.del{min-height:40px;padding:0 12px;font-size:14px}.del.sure{background:#fff3b0;border-style:solid}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f4eefb;border-radius:16px;padding:5px;margin-bottom:16px}
+.tabs button{background:none;border:0;color:var(--pri);min-height:44px;border-radius:12px;padding:0 6px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--pri);color:#fff}
+.pk{min-height:42px;padding:0 14px;border-radius:999px;background:#fff;color:var(--ink);border:2px solid #eadcf5;font-weight:700}
+.pk[aria-pressed=true]{background:var(--pk,#9c1c6b);border-color:var(--pk,#9c1c6b);color:#fff}
+.cblk{border:2px solid #eadcf5;border-radius:16px;padding:12px;margin-bottom:12px}
+.cblk h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
+.cdif{font-size:14px;color:var(--mute);margin:6px 0 0}
 details summary{cursor:pointer;font:400 26px/1.3 Pacifico,cursive;color:var(--pri);min-height:44px;display:flex;align-items:center}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 small{color:var(--mute)}
@@ -116,12 +124,25 @@ small{color:var(--mute)}
 </section>
 
 <section>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tabMes" aria-selected="true">Ver un mes</button><button type="button" role="tab" id="tabCmp" aria-selected="false">Comparar meses</button></div>
+<div id="vMes">
 <div class="nav"><button class="ghost" id="prev" aria-label="Mes anterior">‹</button><b id="mesTxt"></b><button class="ghost" id="next" aria-label="Mes siguiente">›</button></div>
 <h2>Por categoría</h2>
 <div id="gCat"></div>
 <h2 style="margin-top:18px">En qué más gasto</h2>
 <div id="gCon"></div>
 <p id="cmp" class="empty"></p>
+</div>
+<div id="vCmp" hidden>
+<h2>Comparar meses</h2>
+<p class="sglab">1. Elige los meses que quieres comparar</p>
+<div class="cats" id="cMeses"></div>
+<p class="sglab" style="margin-top:14px">2. Elige qué gastos comparar</p>
+<div class="cats" id="cQue"></div>
+<label for="cCon" style="margin-top:10px">O añade un gasto concreto</label>
+<select id="cCon"></select>
+<div id="cRes" style="margin-top:16px"></div>
+</div>
 </section>
 
 <section>
@@ -288,7 +309,33 @@ $('bkCopy').onclick=async()=>{const s=JSON.stringify(db);bkDone();try{await navi
 $('bkLoad').onclick=()=>{try{const s=JSON.parse($('bk').value);if(!s.g)throw 0;db=s;save();setCats();drawCats();sugs();fillAll();render();toast('Gastos recuperados')}catch(e){toast('Ese texto no es una copia válida')}};
 
 const FR=["Hoy es un buen día para empezar algo que te haga ilusión.", "Las cosas más bonitas de la vida no se compran: se viven.", "Cada mañana es una página en blanco; escríbela con buena letra.", "Un café compartido sabe mejor que cualquier café de lujo.", "La felicidad no está en tener mucho, sino en disfrutar de lo que se tiene.", "Una sonrisa a tiempo puede alegrarle el día a cualquiera.", "Nunca es tarde para aprender, reír o empezar de nuevo.", "Si hoy llueve, mañana el sol brillará con más ganas.", "Lo importante no es llegar rápido, sino disfrutar del camino.", "Cuidar de ti también es una forma de cuidar a los tuyos.", "Hay abrazos que valen más que todo el oro del mundo.", "El tiempo que dedicas a quien quieres nunca es tiempo perdido.", "Los pequeños gestos son los que hacen grandes los días.", "Una buena conversación es el mejor plan para cualquier tarde.", "Mira todo lo que has conseguido: merece un aplauso.", "La alegría no se guarda: se reparte y se multiplica.", "Cada día tiene algo bueno, aunque a veces haya que buscarlo.", "Lo que se hace con cariño siempre deja huella.", "Respira hondo, sonríe y paso a paso.", "Las ilusiones no tienen edad, solo fecha de estreno.", "Un paseo, una risa y buena compañía: la receta de un gran día.", "Hay días para correr y días para pararse a mirar las flores.", "Quien siembra cariño recoge sonrisas toda la vida.", "Lo mejor de hoy es que todavía puede sorprenderte.", "Las cosas sencillas son las que más se echan de menos.", "No hace falta mucho para ser feliz; hace falta saber mirarlo.", "Los recuerdos bonitos son el mejor ahorro que existe.", "Rodéate de gente que te haga reír hasta que duela la tripa.", "La calma también es una forma de valentía.", "Disfruta del café despacio: la vida no tiene prisa.", "Lo que hoy cuidas, mañana florece.", "Las mejores historias empiezan con un «¿y por qué no?».", "Gasta tu tiempo en lo que te llene el alma.", "Celebra cada pequeño logro como si fuera una gran fiesta.", "Quien sabe disfrutar de lo poco lo tiene todo.", "La vida se mide en momentos, no en euros.", "Apuntar lo que gastas es darte el poder de decidir.", "Ahorrar también es regalarte tranquilidad para mañana.", "Cada euro bien pensado es un euro que trabaja para ti.", "Saber en qué gastas es el primer paso para gastar en lo que importa.", "Un pequeño ahorro diario se convierte en un gran plan.", "Gastar con cabeza deja más sitio para disfrutar sin preocupaciones.", "Las cuentas claras dan paz y alegran el corazón.", "No se trata de gastar menos, sino de gastar en lo que te hace feliz.", "Hoy, cada gasto apuntado es un paso más hacia tus metas.", "El mejor plan no siempre es el más caro, sino el mejor acompañado.", "Poco a poco se llena la hucha, igual que se llenan los días de cosas buenas.", "Conocer tus gastos es conocerte un poco mejor.", "Un capricho de vez en cuando sabe mejor cuando sabes que te lo puedes permitir.", "Ordenar tus cuentas es una manera más de cuidarte."];{let bag=[];try{bag=JSON.parse(localStorage.getItem('misgastos_frases')||'[]').filter(i=>i<FR.length)}catch(e){}if(!bag.length){bag=FR.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}const f=FR[bag.pop()];$('frase').textContent=f;if(f.length>48)$('frase').style.fontSize='14px';try{localStorage.setItem('misgastos_frases',JSON.stringify(bag))}catch(e){}}
-function refreshAll(){setCats();drawCats();drawMis();sugs();fillAll();render();aviso()}
+let cM=null,cQ=['__todo'],cC=[];
+const mName=k=>{const [y,m]=k.split('-').map(Number);const n=new Date(y,m-1,1).toLocaleDateString('es-ES',{month:'long'});return n.charAt(0).toUpperCase()+n.slice(1)+' '+y};
+const mShort=k=>{const [y,m]=k.split('-').map(Number);const n=new Date(y,m-1,1).toLocaleDateString('es-ES',{month:'short'}).replace('.','');return n.charAt(0).toUpperCase()+n.slice(1)+' '+String(y).slice(2)};
+function drawCmp(){
+ const cur=today().slice(0,7);const ms=[...new Set(db.g.map(g=>g.d.slice(0,7)).concat(cur))].sort();
+ if(!cM){const pv=ms.filter(m=>m<cur).pop();cM=pv?[pv,cur]:[cur]}
+ cM=cM.filter(m=>ms.includes(m));
+ $('cMeses').innerHTML=ms.map(m=>`<button type="button" class="pk" data-m="${m}" aria-pressed="${cM.includes(m)}">${esc(mShort(m))}</button>`).join('');
+ const usedCats=CATS.filter(c=>db.g.some(g=>g.cat===c.n));
+ $('cQue').innerHTML=[{n:'__todo',l:'Todo',c:'#9c1c6b'}].concat(usedCats.map(c=>({n:c.n,l:c.n,c:c.c}))).map(x=>`<button type="button" class="pk" data-q="${esc(x.n)}" style="--pk:${x.c}" aria-pressed="${cQ.includes(x.n)}">${esc(x.l)}</button>`).join('')+cC.map(t=>`<button type="button" class="pk" data-cc="${esc(t)}" style="--pk:#0f6670" aria-pressed="true">${esc(t)} ×</button>`).join('');
+ const cons=[...new Set(db.g.map(g=>g.t))].filter(t=>!cC.includes(t)).sort((a,b)=>a.localeCompare(b,'es'));
+ $('cCon').innerHTML='<option value="">Elegir un gasto…</option>'+cons.map(t=>`<option>${esc(t)}</option>`).join('');
+ const items=cQ.map(q=>q==='__todo'?{l:'Todo',c:'#9c1c6b',f:()=>true}:{l:q,c:col(q),f:g=>g.cat===q}).concat(cC.map(t=>({l:t,c:'#0f6670',f:g=>g.t===t,n:1})));
+ const meses=cM.slice().sort();
+ if(!meses.length||!items.length){$('cRes').innerHTML='<p class="empty">Elige al menos un mes y un tipo de gasto.</p>';return}
+ $('cRes').innerHTML=items.map(it=>{
+  const v=meses.map(m=>{const a=db.g.filter(g=>g.d.startsWith(m)&&it.f(g));return {m,s:a.reduce((x,g)=>x+g.p,0),n:a.length}});
+  const max=Math.max(...v.map(x=>x.s),0.01);
+  let dif='';if(v.length>1){const a=v[v.length-2],b=v[v.length-1],d=b.s-a.s;dif=`<p class="cdif">${esc(mName(b.m))}: ${d>0?'+':''}${eur(d)} respecto a ${esc(mName(a.m))}</p>`}
+  return `<div class="cblk"><h3><span class="dot" style="background:${it.c}"></span>${esc(it.l)}</h3>`+v.map(x=>`<div class="bar"><div class="l"><span>${esc(mShort(x.m))}${it.n?' · '+x.n+(x.n===1?' vez':' veces'):''}</span><span>${eur(x.s)}</span></div><div class="track"><i style="width:${x.s?Math.max(3,x.s/max*100):0}%;background:${it.c}"></i></div></div>`).join('')+dif+'</div>'}).join('');
+}
+$('cMeses').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;const m=b.dataset.m;cM=cM.includes(m)?cM.filter(x=>x!==m):cM.concat(m);drawCmp()};
+$('cQue').onclick=e=>{const b=e.target.closest('.pk');if(!b)return;if(b.dataset.cc!==undefined){cC=cC.filter(x=>x!==b.dataset.cc)}else{const q=b.dataset.q;cQ=cQ.includes(q)?cQ.filter(x=>x!==q):cQ.concat(q)}drawCmp()};
+$('cCon').onchange=()=>{const t=$('cCon').value;if(t&&!cC.includes(t))cC.push(t);drawCmp()};
+function tab(c){$('tabMes').setAttribute('aria-selected',!c);$('tabCmp').setAttribute('aria-selected',c);$('vMes').hidden=c;$('vCmp').hidden=!c;if(c)drawCmp()}
+$('tabMes').onclick=()=>tab(false);$('tabCmp').onclick=()=>tab(true);
+function refreshAll(){if(!$('vCmp').hidden)drawCmp();setCats();drawCats();drawMis();sugs();fillAll();render();aviso()}
 function setMode(m){MODE=m;try{localStorage.setItem('misgastos_modo',m)}catch(e){}status()}
 function status(){
  $('bkSec').hidden=MODE==='google';
