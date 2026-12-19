@@ -1,3 +1,9 @@
 // Configuración de Firebase (no es secreta: Google la diseñó para ir en la web).
-// Mientras sea null, la opción "En mi cuenta de Google" avisa de que aún no está lista.
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBIj9iUYdxIqQMOhhZHQyCRYltQhISpLFU",
+  authDomain: "app-ama-c0ea2.firebaseapp.com",
+  projectId: "app-ama-c0ea2",
+  storageBucket: "app-ama-c0ea2.firebasestorage.app",
+  messagingSenderId: "665047635920",
+  appId: "1:665047635920:web:9637a0816e193422fb0bd5"
+};
