@@ -17,7 +17,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 header{background:linear-gradient(110deg,#ffc6c6,#ffe0b8,#fff3b0,#c9f2d6,#c8e4ff,#dcd2ff,#f3d1ff);color:var(--pri);padding:20px 16px 64px}
-header h1{margin:0;font:400 40px/1.2 Pacifico,cursive;}
+header .hrow{display:flex;gap:14px;align-items:center;justify-content:space-between;max-width:720px;margin:0 auto}
+#frase{margin:0;flex:1;font:400 16px/1.35 Pacifico,cursive;color:#2a1840;text-align:right}
+@media(max-width:360px){#frase{font-size:14px}}
+header h1{margin:0;white-space:nowrap;font:400 40px/1.2 Pacifico,cursive;}
 header p{margin:14px 0 0;font-weight:700;color:#2a1840}
 main{max-width:720px;margin:-48px auto 40px;padding:0 16px;display:grid;gap:16px}
 section{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 20px #2a184022}
@@ -66,6 +69,7 @@ li:last-child{border:0}
 .opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-bottom:12px;padding:14px;min-height:72px;background:#fff;color:#2a1840;border:3px solid #eadcf5;border-radius:18px;font-weight:700}
 .opt:first-of-type{border-color:var(--pri);background:#fde4f1}.opt svg{flex:none}.opt b{display:block;font-size:18px}.opt small{display:block;font-weight:500;color:#6a5a7a;font-size:14px;line-height:1.3}
 .peq{font-size:14px;color:#7a6a8a;margin:4px 0 0!important}
+.mc{display:flex;align-items:center;gap:10px;padding:4px 0}.del{min-height:40px;padding:0 12px;font-size:14px}.del.sure{background:#fff3b0;border-style:solid}
 details summary{cursor:pointer;font:400 26px/1.3 Pacifico,cursive;color:var(--pri);min-height:44px;display:flex;align-items:center}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 small{color:var(--mute)}
@@ -73,7 +77,7 @@ small{color:var(--mute)}
 </style>
 </head>
 <body>
-<header><h1>Mis gastos</h1><p id="hoyTxt">Hoy</p></header>
+<header><div class="hrow"><div><h1>Mis gastos</h1><p id="hoyTxt">Hoy</p></div><p id="frase"></p></div></header>
 <div id="bienv" hidden><div class="bcard">
 <h2>¡Hola!</h2>
 <p>¿Dónde quieres guardar tus gastos?</p>
@@ -90,12 +94,13 @@ small{color:var(--mute)}
 <div><label for="con">¿En qué?</label><input id="con" placeholder="Café, metro, peluquería…" required></div>
 <div><label for="imp">¿Cuánto? (€)</label><input id="imp" inputmode="decimal" placeholder="1,50" required></div>
 </div>
-<div class="sglab">Los que más usas:</div><div class="cats" id="sug" style="margin-bottom:10px"></div>
-<label for="todos">O búscalo en la lista completa</label><select id="todos" style="margin-bottom:14px"></select>
+<div id="sugW"><div class="sglab">Los que más usas:</div><div class="cats" id="sug" style="margin-bottom:10px"></div>
+<label for="todos">O búscalo en la lista completa</label><select id="todos" style="margin-bottom:14px"></select></div>
 <label>¿De qué tipo es? (categoría)</label>
 <div class="cats" id="cats"></div>
 <div id="nc" hidden style="margin-top:8px"><label for="ncN">Nombre de la nueva categoría</label><div class="row" style="grid-template-columns:minmax(0,1fr) auto;margin:0"><input id="ncN" placeholder="Por ejemplo: Mascotas"><button type="button" id="ncOk">Crear</button></div></div>
 <button type="button" class="ghost" id="ncBtn" style="margin-top:8px;width:100%">+ Crear categoría nueva</button>
+<div id="misCats"></div>
 <div class="row" style="margin-top:10px;grid-template-columns:1fr"><div><label for="fec">Día</label><input id="fec" type="date"></div></div>
 <button class="big" type="submit">Guardar gasto</button>
 </form>
@@ -186,27 +191,31 @@ $('hoyTxt').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',da
 $('fec').value=today();
 
 function drawCats(){$('cats').innerHTML=CATS.map(c=>`<button type="button" class="chip" data-c="${esc(c.n)}" aria-pressed="${c.n===cat}" style="--cc:${c.c}">${esc(c.n)}</button>`).join('')}
+function drawMis(){const c=db.cats||[];$('misCats').innerHTML=c.length?'<p class="sglab" style="margin-top:12px">Categorías que has creado:</p>'+c.map(x=>`<div class="mc"><span class="dot" style="background:${x.c}"></span><span class="grow">${esc(x.n)}</span><button type="button" class="ghost del" data-n="${esc(x.n)}">Borrar</button></div>`).join(''):''}
+$('misCats').onclick=e=>{const b=e.target.closest('.del');if(!b)return;const n=b.dataset.n;
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='¿Seguro? Pulsa otra vez';return}
+ db.cats=(db.cats||[]).filter(x=>x.n!==n);db.g.forEach(g=>{if(g.cat===n)g.cat='Otros'});for(const k in db.mem)if(db.mem[k].cat===n)db.mem[k].cat='Otros';
+ if(cat===n)cat='';save();refreshAll();toast('Categoría «'+n+'» borrada. Sus gastos pasan a «Otros»')};
 $('ncBtn').onclick=()=>{$('nc').hidden=false;$('ncBtn').hidden=true;$('ncN').focus()};
 $('ncOk').onclick=()=>{const n=$('ncN').value.trim();if(!n)return;const ex=CATS.find(c=>c.n.toLowerCase()===n.toLowerCase());
  if(ex){cat=ex.n}else{const used=CATS.map(c=>c.c.toLowerCase());const c=PAL.find(x=>!used.includes(x))||'hsl('+Math.floor(Math.random()*360)+' 70% 55%)';
- const nn=n.charAt(0).toUpperCase()+n.slice(1);db.cats=(db.cats||[]).concat({n:nn,c});save();setCats();cat=nn;toast('Categoría «'+nn+'» creada')}
+ const nn=n.charAt(0).toUpperCase()+n.slice(1);db.cats=(db.cats||[]).concat({n:nn,c});save();setCats();drawMis();cat=nn;toast('Categoría «'+nn+'» creada')}
  auto=false;$('ncN').value='';$('nc').hidden=true;$('ncBtn').hidden=false;drawCats()};
 $('ncN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ncOk').click()}});
 $('cats').onclick=e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;auto=false;drawCats()}};
 
 function allNames(){
  const names={};
- Object.keys(START).forEach((k,i)=>names[k]={t:k.charAt(0).toUpperCase()+k.slice(1),cat:START[k],n:0,o:i});
- for(const k in db.mem)names[k]={t:db.mem[k].t,cat:db.mem[k].cat,n:0,o:names[k]?names[k].o:-1};
- db.g.forEach(g=>{const k=key(g.t);if(names[k])names[k].n++});
+ for(const k in db.mem)names[k]={t:db.mem[k].t,cat:db.mem[k].cat,n:0,last:0};
+ db.g.forEach(g=>{const k=key(g.t);if(names[k]){names[k].n++;names[k].last=Math.max(names[k].last,g.id)}});
  return names;
 }
 function sugs(){
  const q=key($('con').value),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  let arr=Object.entries(allNames());
  if(q)arr=arr.filter(([k])=>norm(k).includes(norm(q))&&k!==q);
- arr.sort((a,b)=>b[1].n-a[1].n||a[1].o-b[1].o);
- $('sug').innerHTML=arr.slice(0,10).map(([k,v])=>`<button type="button" class="sg" data-k="${esc(k)}" style="background:${col(v.cat)}">${esc(v.t)}</button>`).join('');
+ arr.sort((a,b)=>b[1].n-a[1].n||b[1].last-a[1].last);
+ $('sugW').hidden=!Object.keys(db.mem).length;$('sug').innerHTML=arr.slice(0,10).map(([k,v])=>`<button type="button" class="sg" data-k="${esc(k)}" style="background:${col(v.cat)}">${esc(v.t)}</button>`).join('');
 }
 function fillAll(){const all=Object.entries(allNames()).sort((a,b)=>a[1].t.localeCompare(b[1].t,'es'));$('todos').innerHTML='<option value="">Elegir de todos ('+all.length+')…</option>'+all.map(([k,v])=>`<option value="${esc(k)}">${esc(v.t)}</option>`).join('')}
 $('todos').onchange=()=>{const k=$('todos').value;if(!k)return;$('con').value=allNames()[k].t;$('imp').value='';pick();sugs();$('todos').value='';$('imp').focus()};
@@ -269,13 +278,17 @@ const shift=n=>{const [y,m]=view.split('-').map(Number),d=new Date(y,m-1+n,1);vi
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>{if(view<today().slice(0,7))shift(1)};
 
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
-function aviso(){if(MODE==='google'){$('aviso').hidden=true;return}const d=new Date(),m=today().slice(0,7);let last='';try{last=localStorage.getItem('misgastos_bk')||''}catch(e){}$('aviso').hidden=!(d.getDate()>=15&&last<m&&db.g.length>0)}
+function aviso(){if(MODE==='google'){$('aviso').hidden=true;return}
+ let ini='',last='';try{ini=localStorage.getItem('misgastos_inicio')||'';if(!ini){ini=today();localStorage.setItem('misgastos_inicio',ini)}last=localStorage.getItem('misgastos_bk')||''}catch(e){}
+ const d=new Date(),m=today().slice(0,7),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),dia=Math.min(+ini.slice(8,10)||1,dim);
+ $('aviso').hidden=!(m>ini.slice(0,7)&&d.getDate()>=dia&&last<m&&db.g.length>0)}
 function bkDone(){try{localStorage.setItem('misgastos_bk',today().slice(0,7))}catch(e){}aviso()}
 $('avisoBtn').onclick=()=>{const det=document.querySelector('details');det.open=true;det.scrollIntoView({behavior:'smooth'})};
 $('bkCopy').onclick=async()=>{const s=JSON.stringify(db);bkDone();try{await navigator.clipboard.writeText(s);toast('¡Copiado! Ahora pégalo en WhatsApp')}catch(e){$('bk').value=s;$('bk').select();toast('Mantén el dedo en el texto y pulsa «Copiar»')}};
 $('bkLoad').onclick=()=>{try{const s=JSON.parse($('bk').value);if(!s.g)throw 0;db=s;save();setCats();drawCats();sugs();fillAll();render();toast('Gastos recuperados')}catch(e){toast('Ese texto no es una copia válida')}};
 
-function refreshAll(){setCats();drawCats();sugs();fillAll();render();aviso()}
+const FR=["Hoy es un buen día para sonreír", "Lo bonito de la vida no se paga con dinero", "Un café a gusto vale más que mil prisas", "Eres más fuerte de lo que crees", "Cada día trae algo nuevo que celebrar", "Disfruta de las pequeñas cosas", "Tu sonrisa alegra a quien la ve", "Paso a paso se llega lejos", "Hoy brillas un poquito más", "La alegría se multiplica al compartirla", "Date un capricho, te lo mereces", "Lo mejor está por llegar", "Un abrazo cura más que muchas palabras", "Sé la razón por la que alguien sonríe hoy", "Las cosas buenas llevan su tiempo", "Respira hondo y sigue bailando", "Hoy tienes permiso para ser feliz", "Que nada te quite las ganas de reír", "La vida es más bonita con color", "Cuidarte también es quererte", "Hay días de sol aunque llueva fuera", "Lo que siembras con cariño, florece", "Un día sin reír es un día perdido", "Eres el sol de muchas mañanas", "Haz hoy algo que te haga feliz", "Las mejores cosas de la vida son gratis", "Tu energía contagia alegría", "Celebra cada pequeño logro", "Nunca es tarde para empezar algo nuevo", "Sonríe, que hoy es tu día"];$('frase').textContent=FR[Math.floor(Math.random()*FR.length)];
+function refreshAll(){setCats();drawCats();drawMis();sugs();fillAll();render();aviso()}
 function setMode(m){MODE=m;try{localStorage.setItem('misgastos_modo',m)}catch(e){}status()}
 function status(){
  $('bkSec').hidden=MODE==='google';
